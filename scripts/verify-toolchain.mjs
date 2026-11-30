@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { assertPythonToolchain } from "./python-toolchain-contract.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const packageSource = read("package.json");
@@ -42,8 +43,8 @@ assert.deepEqual(packageJson.files.slice(0, 4), [
 assert(!packageJson.files.includes("dist"), "npm packaging must not sweep compiled tests");
 
 const pyproject = read("pyproject.toml");
+assertPythonToolchain(read("requirements-dev.txt"), pyproject);
 for (const marker of [
-  'requires = ["setuptools==84.2.1"]',
   'requires-python = ">=3.11,<3.15"',
   'license = "MIT"',
   'where = ["python"]',
