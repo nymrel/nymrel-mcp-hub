@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { assertPythonToolchain } from "../scripts/python-toolchain-contract.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const packageSource = read("package.json");
@@ -151,23 +152,25 @@ test("release is tag-only, tokenless, artifact-gated, and environment-scoped", (
 test("Python packaging is single-source and excludes tests", () => {
   const pyproject = read("pyproject.toml");
   assert(!existsSync(new URL("../setup.py", import.meta.url)), "legacy setup.py must stay removed");
-  assert(pyproject.includes('requires = ["setuptools==84.2.1"]'));
   assert(pyproject.includes('requires-python = ">=3.11,<3.15"'));
   assert(pyproject.includes('license = "MIT"'));
   assert(pyproject.includes('include = ["nymrel_mcp_hub*"]'));
   assert(pyproject.includes('exclude = ["tests*"]'));
   assert(pyproject.includes('namespaces = false'));
   assert(pyproject.includes('select = ["E4", "E7", "E9", "F"]'));
-  assert.deepEqual(read("requirements-dev.txt").trim().split(/\r?\n/u), [
-    "bandit==1.9.4",
-    "build==1.6.1",
-    "pip-audit==2.10.1",
-    "pytest==9.2.0",
-    "PyYAML==6.0.3",
-    "ruff==0.17.5",
-    "setuptools==84.2.1",
-    "twine==7.0.0",
-  ]);
+  assertPythonToolchain(read("requirements-dev.txt"), pyproject);
+});
+
+test("Python toolchain rejects unpinned, duplicate, missing and inconsistent dependencies", () => {
+  const requirements = read("requirements-dev.txt");
+  const project = read("pyproject.toml");
+  assert.doesNotThrow(() => assertPythonToolchain(requirements, project));
+  assert.throws(() => assertPythonToolchain(requirements.replace(/ruff==[^\r\n]+/u, "ruff>=0.17.0"), project));
+  assert.throws(() => assertPythonToolchain(requirements.replace(/ruff==[^\r\n]+/u, "ruff==0.17.6rc1"), project));
+  assert.throws(() => assertPythonToolchain(`${requirements}\nruff==0.17.6`, project));
+  assert.throws(() => assertPythonToolchain(requirements.replace(/^ruff==[^\r\n]+\r?\n/mu, ""), project));
+  assert.throws(() => assertPythonToolchain(requirements, project.replace(/setuptools==[^"\r\n]+/u, "setuptools==1.0.0")));
+  assert.throws(() => assertPythonToolchain(requirements, project.replace('"setuptools.build_meta"', '"other.backend"')));
 });
 
 test("Dependabot covers both package ecosystems and GitHub Actions", () => {
