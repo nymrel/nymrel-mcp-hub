@@ -17,9 +17,9 @@ const pins = {
   setupPython: "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
   uploadArtifact: "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
   downloadArtifact: "9000827ccba6bdab643e8b6fd33ac0654aef8333",
-  codeql: "33d7b85da1a04171e211befe2c739303b9a4c066",
+  codeql: "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
   pypiPublish: "7245906fb61fa33a13554f9d5fb856fe61758086",
-  zizmor: "45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+  zizmor: "1b4550e929643b8b26a62303c6bd64814271a4f1",
 };
 
 function assertedActionPins(workflow) {
