@@ -88,6 +88,6 @@
     "url": "git+https://github.com/nymrel/nymrel-mcp-hub.git"
   },
   "dependencies": {
-    "undici": "8.13.1"
+    "undici": "8.14.0"
   }
 }
