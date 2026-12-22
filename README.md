@@ -42,9 +42,11 @@ git clone https://github.com/nymrel/nymrel-mcp-hub.git
 cd nymrel-mcp-hub
 corepack npm@12.0.2 ci
 corepack npm@12.0.2 run build
-node ./bin/mcp-server.js --help
+node scripts/first-run.mjs
 node ./bin/mcp-server.js --stdio
 ```
+
+The first-run check starts the actual Node stdio server, negotiates both supported protocol families, discovers tools, and runs a synthetic card example. It needs no API key, account, or hosted endpoint. It exits on completion or timeout. The following stdio command waits for an MCP client; a blank terminal is normal.
 
 Point an MCP client at the built source checkout with an absolute path:
 
