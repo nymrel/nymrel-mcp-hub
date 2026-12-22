@@ -50,6 +50,9 @@ jobs:
       - name: Verify TypeScript, protocol behavior, and CI contracts
         run: corepack npm@12.0.2 run verify
 
+      - name: Verify first-run MCP interoperability
+        run: node scripts/first-run.mjs
+
       - name: Verify local plugin evidence boundaries
         run: node plugins/nymrel-studio-hub/scripts/build-package.mjs
 
