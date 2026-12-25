@@ -34,7 +34,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries"
 ]
 requires-python = ">=3.11,<3.15"
-dependencies = ["cryptography>=50.0.1,<51", "rfc8785==0.1.4"]
+dependencies = ["cryptography>=50.0.1,<52", "rfc8785==0.1.4"]
 
 [project.optional-dependencies]
 dev = [
