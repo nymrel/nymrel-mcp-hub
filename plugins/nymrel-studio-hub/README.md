@@ -42,7 +42,7 @@ The plugin source is not installed into a host and is not uploaded to an account
 
 ## Provenance
 
-The builder pins hub source to `b09ae73e61feb9aefe85613ce1c25eb551e14739`.
+The builder pins hub source to `4d34c8d4d10d144d71b80905cbc3474ccf576409`.
 The bundled runtime uses `undici` 8.13.1. The builder checks that the pinned
 commit is an ancestor of the package build and that the tracked source files
 match that commit. Each change to a pinned input requires review and a full
