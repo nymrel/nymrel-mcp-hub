@@ -1,126 +1,64 @@
-/**
- * Headless Quote Layer Dynamic Pricing Tool
- * Calculates instant service quotes, confidence intervals, and lead estimates
- * via @nymrel/headless-quote
- */
-
+/** Fixed local illustration only. No quote commitment, merchant, or payment. */
+import { createHash } from 'node:crypto';
 import { MCPToolDefinition, ToolExecutionResult } from '../types/index.js';
 
 export const quoteToolDefinition: MCPToolDefinition = {
   name: 'nymrel_headless_quote',
-  description: 'Calculates instant dynamic service quotes, price range estimators, and lead capture payloads with Nymrel Warm Paper presets.',
+  description: 'Calculates an illustrative local USD estimate from a fixed formula. Not a binding merchant quote, lead submission, booking, or payment.',
   inputSchema: {
-    type: 'object',
+    type: 'object', additionalProperties: false,
     properties: {
-      preset: {
-        type: 'string',
-        enum: ['software', 'saas', 'contractor', 'custom'],
-        description: 'Industry calculation preset formula',
-        default: 'software'
-      },
-      scope: {
-        type: 'string',
-        enum: ['small', 'medium', 'enterprise'],
-        description: 'Project scope tier',
-        default: 'medium'
-      },
-      featuresCount: {
-        type: 'number',
-        description: 'Number of custom integrations / features required',
-        default: 3
-      },
-      rushDelivery: {
-        type: 'boolean',
-        description: 'Whether 2x accelerated delivery timeline is requested',
-        default: false
-      },
-      currency: {
-        type: 'string',
-        description: 'Currency code (USD, EUR, GBP, CAD)',
-        default: 'USD'
-      }
+      preset: { type: 'string', enum: ['software', 'saas', 'contractor'], description: 'Supported local calculation preset', default: 'software' },
+      scope: { type: 'string', enum: ['small', 'medium', 'enterprise'], default: 'medium' },
+      featuresCount: { type: 'integer', description: 'Nonnegative whole feature count; result must fit safe integer range', default: 3 },
+      rushDelivery: { type: 'boolean', description: 'Whether accelerated illustrative timing is requested', default: false },
+      currency: { type: 'string', enum: ['USD'], description: 'USD local calculation; no FX or other currency pricing available', default: 'USD' }
     }
   }
 };
 
-export async function executeQuote(args: {
-  preset?: string;
-  scope?: string;
-  featuresCount?: number;
-  rushDelivery?: boolean;
-  currency?: string;
-}): Promise<ToolExecutionResult> {
-  const preset = args.preset || 'software';
-  const scope = args.scope || 'medium';
-  const featuresCount = args.featuresCount || 3;
-  const rush = args.rushDelivery || false;
-  const currency = args.currency || 'USD';
+function error(code: string, message: string): ToolExecutionResult {
+  return { content: [{ type: 'text', text: JSON.stringify({ status: 'error', code, message, retryable: false, purchaseAuthorized: false, paymentPerformed: false }, null, 2) }], isError: true };
+}
 
-  let basePrice = 2500;
-  let multiplier = 1.0;
-  let estimatedDays = 14;
-
-  if (preset === 'saas') {
-    basePrice = 4500;
-    multiplier = 1.2;
-    estimatedDays = 21;
-  } else if (preset === 'contractor') {
-    basePrice = 1800;
-    multiplier = 0.9;
-    estimatedDays = 10;
+export async function executeQuote(args: { preset?: string; scope?: string; featuresCount?: number; rushDelivery?: boolean; currency?: string }): Promise<ToolExecutionResult> {
+  if (!args || typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some(key => !['preset', 'scope', 'featuresCount', 'rushDelivery', 'currency'].includes(key))) {
+    return error('INVALID_ARGUMENTS', 'Provide only supported quote fields.');
   }
-
-  if (scope === 'small') {
-    multiplier *= 0.7;
-    estimatedDays = Math.round(estimatedDays * 0.6);
-  } else if (scope === 'enterprise') {
-    multiplier *= 2.5;
-    estimatedDays = Math.round(estimatedDays * 2.2);
+  // Apply defaults only to absent fields; explicit zero is meaningful.
+  const preset = Object.hasOwn(args, 'preset') ? args.preset : 'software';
+  const scope = Object.hasOwn(args, 'scope') ? args.scope : 'medium';
+  const count = Object.hasOwn(args, 'featuresCount') ? args.featuresCount : 3;
+  const rush = Object.hasOwn(args, 'rushDelivery') ? args.rushDelivery : false;
+  const currency = Object.hasOwn(args, 'currency') ? args.currency : 'USD';
+  if (typeof preset !== 'string' || typeof scope !== 'string' || !['software', 'saas', 'contractor'].includes(preset) ||
+      !['small', 'medium', 'enterprise'].includes(scope) || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0 || typeof rush !== 'boolean' || typeof currency !== 'string') {
+    return error('INVALID_OR_UNSUPPORTED_ARGUMENT', 'Use a supported preset, scope, nonnegative whole count, boolean rushDelivery and USD.');
   }
-
-  const featureCost = featuresCount * 450;
-  let totalEstimate = Math.round((basePrice * multiplier) + featureCost);
-
-  if (rush) {
-    totalEstimate = Math.round(totalEstimate * 1.35);
-    estimatedDays = Math.max(3, Math.round(estimatedDays * 0.5));
+  if (currency !== 'USD') return error('UNSUPPORTED_CURRENCY', 'The local formula is USD only; no FX or other currency prices are verified.');
+  const presets = { software: [2500n, 100n, 14n], saas: [4500n, 120n, 21n], contractor: [1800n, 90n, 10n] } as const;
+  const scopes = { small: [70n, 60n], medium: [100n, 100n], enterprise: [250n, 220n] } as const;
+  const [base, multiplier, days] = presets[preset as keyof typeof presets];
+  const [scopeMultiplier, dayMultiplier] = scopes[scope as keyof typeof scopes];
+  const tier = (base * multiplier * scopeMultiplier + 5000n) / 10000n;
+  const addon = BigInt(count) * 450n;
+  const total = rush ? ((tier + addon) * 135n + 50n) / 100n : tier + addon;
+  const low = (total * 90n + 50n) / 100n;
+  const high = (total * 115n + 50n) / 100n;
+  if ([tier, addon, total, low, high].some(value => value > BigInt(Number.MAX_SAFE_INTEGER))) {
+    return error('ESTIMATE_OUT_OF_RANGE', 'The resulting price exceeds safe integer representation.');
   }
-
-  const lowBound = Math.round(totalEstimate * 0.9);
-  const highBound = Math.round(totalEstimate * 1.15);
-
+  const normalDays = Number((days * dayMultiplier + 50n) / 100n);
+  const estimateDays = rush ? Math.max(3, Math.round(normalDays / 2)) : normalDays;
+  const normalized = { preset, scope, featuresCount: count, rushDelivery: rush, currency };
   const quote = {
-    quoteId: `quote-${Math.random().toString(36).substring(2, 9)}`,
-    generatedAt: new Date().toISOString(),
-    preset,
-    scope,
-    currency,
-    pricing: {
-      estimatedCost: totalEstimate,
-      range: {
-        min: lowBound,
-        max: highBound
-      },
-      breakdown: {
-        baseTier: Math.round(basePrice * multiplier),
-        featuresAddon: featureCost,
-        rushMultiplier: rush ? '1.35x' : '1.0x'
-      }
-    },
-    timeline: {
-      estimatedDeliveryDays: estimatedDays,
-      rushAccelerated: rush
-    },
-    paymentTerms: '50% upfront, 50% upon verified Merkle proof delivery',
-    designAesthetics: 'Nymrel Warm Paper (#FAF8F2, #2A332E, #A8541F)'
+    status: 'estimate', quoteId: `quote-${createHash('sha256').update(JSON.stringify(normalized)).digest('hex')}`,
+    quoteStatus: 'ILLUSTRATIVE_ESTIMATE_NOT_A_BINDING_QUOTE', generatedAt: new Date().toISOString(),
+    preset, scope, currency, featuresCount: count,
+    pricing: { estimatedCost: Number(total), range: { min: Number(low), max: Number(high) }, breakdown: { baseTier: Number(tier), featuresAddon: Number(addon), rushMultiplier: rush ? '1.35x' : '1.0x' } },
+    timeline: { estimatedDeliveryDays: estimateDays, rushAccelerated: rush },
+    paymentTerms: null, designAesthetics: 'Nymrel Warm Paper (#FAF8F2, #2A332E, #A8541F)', purchaseAuthorized: false, paymentPerformed: false, leadCaptured: false,
+    receiptScope: 'DETERMINISTIC_LOCAL_CALCULATION_ONLY', durableReceipt: false
   };
-
-  return {
-    content: [
-      {
-        type: 'text',
-        text: JSON.stringify(quote, null, 2)
-      }
-    ]
-  };
+  return { content: [{ type: 'text', text: JSON.stringify(quote, null, 2) }] };
 }

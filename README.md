@@ -115,20 +115,24 @@ Legacy responses remain free of modern-only fields. A modern revision offered th
 - `ping` and `notifications/initialized` remain initialize-era behavior.
 - Modern list-change subscriptions are not advertised because this server does not implement `subscriptions/listen`.
 
+## Direct audit and quote evidence contract
+
+Across both source engines, `nymrel_ucp_audit` returns the existing hosted/template evidence labels with `overallScore: null`, `auditTimestamp: null`, `status: unknown`, and MCP `isError: true` because no measurement is performed. It preserves the legacy report keys without returning fictional readiness, findings or grades. Use an independently authorized measurement adapter for evidence; passing a URL or HTML does not measure it. Existing hosted and Studio plugin evidence classifications remain in place. A valid `nymrel_headless_quote` is a deterministic illustrative USD estimate, with local calculation identity, no durable receipt, no binding price/timing, and no payment/lead/booking authority. Zero features is distinct from omitted defaults; unsupported currencies/presets, unknown fields, wrong types, and unsafe result ranges return a typed error without a price. No FX, checkout, or provider action. Current direct structured JSON validation does not certify raw duplicate-key or numeric lexical fidelity where a host already parsed the arguments. A separate explicitly versioned ingress contract is required for that stronger boundary.
+
 ## Exposed tools
 
 The hub exposes Nymrel-oriented tools through one MCP surface. Repository names below identify the source project represented by each tool; they are not registry-publication claims.
 
 | # | MCP tool | Source project | Purpose |
 |---:|---|---|---|
-| 1 | `nymrel_ucp_audit` | `nymrel/agentic-ucp-scanner` | AI commerce readiness and structured-data checks. |
+| 1 | `nymrel_ucp_audit` | `nymrel/agentic-ucp-scanner` | Unmeasured readiness template; no fetched site, score or purchase authority. |
 | 2 | `nymrel_surety_guard` | `nymrel/agent-action-surety` | Destructive-command and path-safety inspection. |
 | 3 | `nymrel_swarm_claim` | `nymrel/nymrel-swarm-protocol` | Lease coordination and fencing generations. |
 | 4 | `nymrel_machine_trust` | `nymrel/nymrel-machine-trust` | Machine-readable organization and trust metadata. |
 | 5 | `nymrel_proof_ledger` | `nymrel/nymrel-proof-ledger` | Canonical signed claim receipt generation. |
 | 6 | `nymrel_crawler_mesh` | `nymrel/nymrel-crawler-mesh` | Public-web scrape, map, bounded crawl, and local HTML-to-Markdown extraction. |
 | 7 | `nymrel_beacon_ping` | `nymrel/agent-beacon` | Agent liveness and heartbeat reporting. |
-| 8 | `nymrel_headless_quote` | `nymrel/headless-quote-layer` | Deterministic quote calculation. |
+| 8 | `nymrel_headless_quote` | `nymrel/headless-quote-layer` | Illustrative local USD calculation; no binding quote, lead or payment. |
 | 9 | `nymrel_local_forge` | `nymrel/local-agent-forge` | Local-model capability inspection and routing support. |
 | 10 | `nymrel_open_ucp` | `nymrel/open-ucp` | Commerce-protocol and payment-challenge utilities. |
 | 11 | `nymrel_sandstorm` | `nymrel/agent-sandstorm` | Workspace rollback, audit, and outbound-request guardrails. |
@@ -164,7 +168,7 @@ Both the TypeScript/Node and Python stdio engines expose these crawler actions. 
 
 ## Prompt templates
 
-- `audit-website-ucp` — guided AI commerce readiness audit.
+- `audit-website-ucp` — guided commerce evidence checklist; independent measurement required.
 - `secure-agent-command` — command-safety review using Nymrel guardrail tools.
 - `init-two-seat-mission` — two-seat Command Studio setup.
 

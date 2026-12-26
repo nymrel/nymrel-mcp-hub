@@ -33,7 +33,7 @@ export const DEFAULT_HOSTED_TOOL_ALLOWLIST = Object.freeze([
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
 const LOOPBACK_BIND_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const HOSTED_TOOL_EVIDENCE = {
-  nymrel_ucp_audit: ['template-only', 'Scores and findings are hard-coded examples. The URL is not fetched and supplied HTML does not drive those scores. Do not report these as measured site findings.'],
+  nymrel_ucp_audit: ['template-only', 'The URL is not fetched and supplied HTML is not measured. No audit score or purchasing readiness is available.'],
   nymrel_surety_guard: ['local-heuristic', 'Uses small pattern checks only. It does not intercept or execute commands, enforce authorization, or prove a command is safe.'],
   nymrel_machine_trust: ['generated-template', 'Generates caller-parameterized artifacts only. It does not verify a site, publish files, or confirm any endpoint or crawler policy exists.'],
   nymrel_proof_verify: ['local-cryptographic-check', 'Checks receipt structure and cryptographic integrity/signature against optional caller-supplied trusted key material. It does not prove execution or inspect files.']
@@ -382,8 +382,8 @@ function annotateHostedResult(response: JSONRPCResponse, toolName: keyof typeof 
       return { ...item, text: 'Hosted tool result could not be safely classified.' };
     }
     const output: Record<string, unknown> = { ...value, _hostedEvidence: { classification, limitations } };
-    if (toolName === 'nymrel_ucp_audit') {
-      output.templateGeneratedAt = output.auditTimestamp;
+    if (toolName === 'nymrel_ucp_audit' && output.status !== 'error') {
+      output.templateGeneratedAt ??= output.auditTimestamp;
       output.auditTimestamp = null;
       output.auditStatus = 'NOT_MEASURED_TEMPLATE_ONLY';
       output.overallScore = null;

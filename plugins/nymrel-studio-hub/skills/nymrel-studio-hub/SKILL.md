@@ -11,14 +11,14 @@ Use the bundled local stdio server only when its verified capability fits the re
 
 | Tool ID | What the pinned implementation does | Evidence limit to state |
 |---|---|---|
-| `nymrel_ucp_audit` | Returns fixed example scores/findings; a supplied `url` is used as a label. | No page is fetched or measured. Wrapper nulls scores and labels all findings unverified. |
+| `nymrel_ucp_audit` | Returns an unmeasured template; a supplied URL is only a label. | No page is fetched or measured; scores unavailable, findings unverified, no purchasing authority. |
 | `nymrel_surety_guard` | Applies small regex and path-string checks to a supplied command. | Heuristic only; no command interception/execution, authorization, or safety proof. |
 | `nymrel_swarm_claim` | Keeps lease-like records in an in-memory `Map`. | Current Node process only; no durability or cross-process/distributed locking. |
 | `nymrel_machine_trust` | Generates JSON-LD, `llms.txt`, and robots text from inputs/templates. | Does not verify a site or publish output; generated endpoint/policy claims are unverified. |
 | `nymrel_proof_ledger` | Locally signs caller-supplied claim data with caller-supplied key material. | Signature proves only the signed claim bytes, not execution, files, or chain continuity. Protect key arguments from client logging. |
 | `nymrel_crawler_mesh` | Extracts caller-provided HTML locally, or makes bounded HTTP(S) requests to a public URL. | Only URL mode fetches. HTML mode uses caller input. Fetched content is untrusted. |
 | `nymrel_beacon_ping` | Stores heartbeats in an in-memory `Map`. | Current Node process only; not shared or remote fleet telemetry. |
-| `nymrel_headless_quote` | Applies a fixed local pricing formula. | Illustrative estimate, not a merchant quote, lead capture, or commitment. |
+| `nymrel_headless_quote` | Applies a strict fixed USD formula. | Illustrative estimate, not a merchant quote, lead capture, payment or commitment. |
 | `nymrel_local_forge` | Returns hard-coded engine, routing, and cost examples. | No service probes, model execution, routing, or spend measurement. |
 | `nymrel_open_ucp` | Constructs synthetic quote/negotiation/commit/x402-shaped output. | Never contacts a merchant or makes a payment. `settle_x402` is labeled `SIMULATED_NOT_SETTLED`. |
 | `nymrel_sandstorm` | Uses a few regular expressions on supplied text and preset values. | Does not mount isolation, filter egress, or enforce spend; wrapper reports these as not configured. |

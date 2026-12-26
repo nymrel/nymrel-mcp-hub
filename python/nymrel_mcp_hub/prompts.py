@@ -7,7 +7,7 @@ from typing import Dict, Any, List
 ALL_PROMPTS: List[Dict[str, Any]] = [
     {
         "name": "audit-website-ucp",
-        "description": "Audits a target website URL for AI Agent Commerce Readiness across 7 structural layers."
+        "description": "Lists commerce-readiness evidence categories; the local UCP tool does not audit sites."
     },
     {
         "name": "secure-agent-command",
@@ -29,7 +29,7 @@ def render_prompt(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                     "role": "user",
                     "content": {
                         "type": "text",
-                        "text": f"Audit {url} using nymrel_ucp_audit and verify JSON-LD, x402, and /llms.txt."
+                        "text": f"Prepare evidence requirements for {url}. The local nymrel_ucp_audit is template-only, does not fetch or measure a site, and cannot establish purchase authority. Use independently authorized current evidence or report unknown without a score."
                     }
                 }
             ]
