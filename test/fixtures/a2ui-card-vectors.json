@@ -1,0 +1,237 @@
+[
+  {
+    "name": "omitted fields are empty not evidence",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken."
+    },
+    "ok": true,
+    "attributes": [],
+    "actions": [
+      "Approve",
+      "Deny",
+      "Amend"
+    ],
+    "badge": "APPROVAL"
+  },
+  {
+    "name": "explicit empty fields and actions",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": [],
+      "actions": []
+    },
+    "ok": true,
+    "attributes": [],
+    "actions": [],
+    "badge": "APPROVAL"
+  },
+  {
+    "name": "explicit fictional website",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "category": "confirmation",
+      "fields": [
+        {
+          "label": "Website",
+          "value": "https://example.invalid/"
+        }
+      ],
+      "actions": [
+        "Close"
+      ]
+    },
+    "ok": true,
+    "attributes": [
+      {
+        "label": "Website",
+        "value": "https://example.invalid/"
+      }
+    ],
+    "actions": [
+      "Close"
+    ],
+    "badge": "CONFIRMATION"
+  },
+  {
+    "name": "supplied claim remains presentation",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": [
+        {
+          "label": "Confidence",
+          "value": "96%"
+        }
+      ],
+      "actions": [
+        "Approve",
+        "Deny",
+        "Amend"
+      ]
+    },
+    "ok": true,
+    "attributes": [
+      {
+        "label": "Confidence",
+        "value": "96%"
+      }
+    ],
+    "actions": [
+      "Approve",
+      "Deny",
+      "Amend"
+    ],
+    "badge": "APPROVAL"
+  },
+  {
+    "name": "all categories",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "category": "diff_review"
+    },
+    "ok": true,
+    "attributes": [],
+    "actions": [
+      "Approve",
+      "Deny",
+      "Amend"
+    ],
+    "badge": "DIFF_REVIEW"
+  },
+  {
+    "name": "parameter tuning",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "category": "parameter_tuning"
+    },
+    "ok": true,
+    "attributes": [],
+    "actions": [
+      "Approve",
+      "Deny",
+      "Amend"
+    ],
+    "badge": "PARAMETER_TUNING"
+  },
+  {
+    "name": "missing title",
+    "args": {
+      "summary": "x"
+    },
+    "ok": false
+  },
+  {
+    "name": "wrong summary",
+    "args": {
+      "title": "Website specimen",
+      "summary": false
+    },
+    "ok": false
+  },
+  {
+    "name": "unknown key",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "approve": true
+    },
+    "ok": false
+  },
+  {
+    "name": "category null",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "category": null
+    },
+    "ok": false
+  },
+  {
+    "name": "category unsupported",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "category": "approved"
+    },
+    "ok": false
+  },
+  {
+    "name": "fields string",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": "raw"
+    },
+    "ok": false
+  },
+  {
+    "name": "field missing value",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": [
+        {
+          "label": "x"
+        }
+      ]
+    },
+    "ok": false
+  },
+  {
+    "name": "field extra instruction",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": [
+        {
+          "label": "x",
+          "value": "y",
+          "execute": true
+        }
+      ]
+    },
+    "ok": false
+  },
+  {
+    "name": "field false value",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "fields": [
+        {
+          "label": "x",
+          "value": false
+        }
+      ]
+    },
+    "ok": false
+  },
+  {
+    "name": "actions null",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "actions": null
+    },
+    "ok": false
+  },
+  {
+    "name": "action object",
+    "args": {
+      "title": "Website specimen",
+      "summary": "Local fixture; no action is taken.",
+      "actions": [
+        {
+          "label": "Approve",
+          "execute": true
+        }
+      ]
+    },
+    "ok": false
+  }
+]

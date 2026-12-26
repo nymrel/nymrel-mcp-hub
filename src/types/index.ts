@@ -30,6 +30,7 @@ export interface MCPToolParameterProperty {
   enum?: string[];
   items?: {
     type: string;
+    additionalProperties?: boolean;
     properties?: Record<string, MCPToolParameterProperty>;
     required?: string[];
   };

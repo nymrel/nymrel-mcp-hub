@@ -22,7 +22,7 @@ Use the bundled local stdio server only when its verified capability fits the re
 | `nymrel_local_forge` | Returns hard-coded engine, routing, and cost examples. | No service probes, model execution, routing, or spend measurement. |
 | `nymrel_open_ucp` | Constructs synthetic quote/negotiation/commit/x402-shaped output. | Never contacts a merchant or makes a payment. `settle_x402` is labeled `SIMULATED_NOT_SETTLED`. |
 | `nymrel_sandstorm` | Uses a few regular expressions on supplied text and preset values. | Does not mount isolation, filter egress, or enforce spend; wrapper reports these as not configured. |
-| `nymrel_a2ui_render` | Generates declarative card JSON. | No UI is rendered and actions are not executed. Default risk/confidence fields are non-measurement placeholders. |
+| `nymrel_a2ui_render` | Generates declarative card JSON. | No UI is rendered and actions are not executed. Omitted fields contain no invented evidence; supplied labels are unverified presentation. |
 | `nymrel_swarm_bus` | Appends envelopes to an in-memory array. | No message is delivered; wrapper reports `NOT_DELIVERED_PROCESS_LOCAL_ONLY`. |
 | `nymrel_proof_verify` | Locally checks receipt structure/Merkle data and optional signature using the supplied trusted key. | Does not prove execution or inspect files. Without independently trusted key material it cannot authenticate. |
 | `nymrel_web_search` | Calls Exa, Tavily, Brave, or SerpAPI when a server credential is configured. | This is an external provider query; without credentials it fails closed. Search does not fetch result URLs. |

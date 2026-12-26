@@ -13,6 +13,7 @@ from .proof_tools import proof_ledger, proof_verify
 from .crawler_tool import execute_crawler
 from .web_search import execute_web_search
 from .illustrative_tools import audit as illustrative_audit, quote as illustrative_quote
+from .card_tool import CARD_TOOL, render_card
 
 ALL_TOOLS: List[Dict[str, Any]] = [
     {
@@ -216,21 +217,7 @@ ALL_TOOLS: List[Dict[str, Any]] = [
             }
         }
     },
-    {
-        "name": "nymrel_a2ui_render",
-        "description": "Generates Google A2UI v0.8 declarative JSON decision cards in Warm Paper tokens (#FAF8F2, #2A332E, #A8541F).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "title": {"type": "string"},
-                "summary": {"type": "string"},
-                "category": {"type": "string", "default": "approval"},
-                "fields": {"type": "array"},
-                "actions": {"type": "array"}
-            },
-            "required": ["title", "summary"]
-        }
-    },
+    CARD_TOOL,
     {
         "name": "nymrel_swarm_bus",
         "description": "Dispatches structured message envelopes across the multi-agent studio task bus.",
@@ -285,6 +272,9 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
 
     if tool_key == "headless_quote":
         return illustrative_quote(args)
+
+    if tool_key == "a2ui_render":
+        return render_card(args)
 
     if tool_key in ("surety_guard", "agent_surety"):
         cmd = args.get("command", "")

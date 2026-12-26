@@ -136,7 +136,7 @@ The hub exposes Nymrel-oriented tools through one MCP surface. Repository names 
 | 9 | `nymrel_local_forge` | `nymrel/local-agent-forge` | Local-model capability inspection and routing support. |
 | 10 | `nymrel_open_ucp` | `nymrel/open-ucp` | Commerce-protocol and payment-challenge utilities. |
 | 11 | `nymrel_sandstorm` | `nymrel/agent-sandstorm` | Workspace rollback, audit, and outbound-request guardrails. |
-| 12 | `nymrel_a2ui_render` | `nymrel/a2ui-warm-paper` | Declarative decision-card rendering. |
+| 12 | `nymrel_a2ui_render` | `nymrel/a2ui-warm-paper` | Local declarative decision-card JSON; supplied labels are unverified presentation, not authorization. |
 | 13 | `nymrel_swarm_bus` | `nymrel/nymrel-swarm-protocol` | Inter-agent message envelopes and dispatch support. |
 | 14 | `nymrel_proof_verify` | `nymrel/nymrel-proof-ledger` | Merkle receipt and signature verification. |
 | 15 | `nymrel_web_search` | `nymrel/nymrel-mcp-hub` | Provider-neutral public-web search with configured fallback across Exa, Tavily, Brave Search, and SerpAPI. |
