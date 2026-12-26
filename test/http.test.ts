@@ -195,6 +195,18 @@ test('HTTP UCP audit of an unfetched URL cannot report a measured purchasing gra
   });
 });
 
+test('HTTP audit invalid arguments remain typed errors', async () => {
+  await withServer(async (url) => {
+    const response = await post(url, {jsonrpc:'2.0',id:7,method:'tools/call',params:{name:'nymrel_ucp_audit',arguments:{unknown:true}}}, { 'mcp-protocol-version': HTTP_PROTOCOL_VERSION });
+    const result = JSON.parse(response.body).result;
+    const report = JSON.parse(result.content[0].text);
+    assert.equal(result.isError, true);
+    assert.equal(report.code, 'INVALID_ARGUMENTS');
+    assert.equal(report.overallScore, undefined);
+    assert.equal(report._hostedEvidence.classification, 'template-only');
+  });
+});
+
 test('HTTP local heuristic, generated artifacts, and proof checks carry truthful scope', async () => {
   await withServer(async (url) => {
     const call = async (name: string, args: Record<string, unknown>) => {

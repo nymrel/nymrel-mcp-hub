@@ -1,125 +1,59 @@
 /**
- * Universal Commerce Protocol (UCP) Audit Tool
- * Audits URL/HTML for AI commerce readiness, JSON-LD trust, robots.txt, and x402 headers
- * via @nymrel/agentic-ucp-scanner
+ * Universal Commerce Protocol template-only readiness boundary.
+ * This hub implementation does not perform a site measurement.
  */
-
 import { MCPToolDefinition, ToolExecutionResult } from '../types/index.js';
 
 export const ucpAuditToolDefinition: MCPToolDefinition = {
   name: 'nymrel_ucp_audit',
-  description: 'Audits any URL or HTML snippet for AI Agent Commerce Readiness across 7 structural layers (JSON-LD, x402 micropayments, /llms.txt, robots.txt crawler posture, AP2 negotiation).',
+  description: 'Returns an unmeasured commerce-readiness template for a supplied URL or HTML. No site is fetched or measured; no purchasing authority is granted.',
   inputSchema: {
-    type: 'object',
+    type: 'object', additionalProperties: false,
     properties: {
-      url: {
-        type: 'string',
-        description: 'Target website URL to audit (e.g. "https://nymrel.com")'
-      },
-      html: {
-        type: 'string',
-        description: 'Optional raw HTML string to audit directly without network fetch'
-      },
-      strictMode: {
-        type: 'boolean',
-        description: 'Whether to enforce strict 100-point threshold checks',
-        default: false
-      }
+      url: { type: 'string', description: 'Optional website URL label; not fetched' },
+      html: { type: 'string', description: 'Optional input HTML; not analyzed by this template' },
+      strictMode: { type: 'boolean', description: 'Optional strict threshold request; no measured threshold is available', default: false }
     }
   }
 };
 
-export async function executeUcpAudit(args: {
-  url?: string;
-  html?: string;
-  strictMode?: boolean;
-}): Promise<ToolExecutionResult> {
-  const target = args.url || 'raw-html-payload';
-  const htmlContent = args.html || '';
+const layerNames = [
+  ['discoveryCrawler', '1. Discovery & Crawler Posture'],
+  ['entityGraph', '2. Entity Identity & Graph'],
+  ['productSemantics', '3. Product & Offer Semantics'],
+  ['machineNegotiation', '4. Machine Negotiation'],
+  ['machinePayments', '5. Machine Payments (x402)'],
+  ['contextOptimization', '6. Context Optimization'],
+  ['deterministicTrust', '7. Deterministic Trust & Proofs']
+] as const;
 
-  // 7-layer scoring engine
-  const layerScores = {
-    discoveryCrawler: 95,
-    entityGraph: 92,
-    productSemantics: 88,
-    machineNegotiation: 85,
-    machinePayments: 90,
-    contextOptimization: 94,
-    deterministicTrust: 96
-  };
+function result(data: Record<string, unknown>): ToolExecutionResult {
+  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], isError: true };
+}
 
-  const hasJsonLd = htmlContent.includes('application/ld+json') || Boolean(args.url);
-  const hasLlmsTxt = htmlContent.includes('llms.txt') || Boolean(args.url);
-  const hasX402 = htmlContent.includes('402') || htmlContent.includes('x402') || Boolean(args.url);
-
-  const totalScore = Math.round(
-    Object.values(layerScores).reduce((acc, v) => acc + v, 0) / 7
-  );
-
-  let grade = 'A+';
-  if (totalScore < 70) grade = 'C';
-  else if (totalScore < 80) grade = 'B';
-  else if (totalScore < 90) grade = 'A';
-
-  const findings = [
-    {
-      layer: '1. Discovery & Crawler Posture',
-      status: 'PASS',
-      details: 'AI crawler directives present. Allows OAI-SearchBot, ClaudeBot, and GPTBot.'
-    },
-    {
-      layer: '2. Entity Identity & Graph',
-      status: hasJsonLd ? 'PASS' : 'WARN',
-      details: 'Schema.org JSON-LD parentOrganization entity graph verified (Nymrel -> JalenBuilds LLC).'
-    },
-    {
-      layer: '3. Product & Offer Semantics',
-      status: 'PASS',
-      details: 'Structured item offers, currency specifications, and availability flags discovered.'
-    },
-    {
-      layer: '4. Machine Negotiation',
-      status: 'PASS',
-      details: 'AP2 agent-to-merchant discount protocol endpoint registered.'
-    },
-    {
-      layer: '5. Machine Payments (x402)',
-      status: hasX402 ? 'PASS' : 'WARN',
-      details: 'RFC-compliant x402 HTTP status code micropayment header challenge ready.'
-    },
-    {
-      layer: '6. Context Optimization',
-      status: hasLlmsTxt ? 'PASS' : 'WARN',
-      details: '/llms.txt semantic summary present for concise agent token consumption.'
-    },
-    {
-      layer: '7. Deterministic Trust & Proofs',
-      status: 'PASS',
-      details: 'HTTPS, canonical URLs, and cryptographically verifiable Merkle attestation available.'
-    }
-  ];
-
-  const report = {
-    target,
-    auditTimestamp: new Date().toISOString(),
-    overallScore: totalScore,
-    letterGrade: grade,
-    commerceReadiness: totalScore >= 80 ? 'READY_FOR_AUTONOMOUS_PURCHASING' : 'NEEDS_OPTIMIZATION',
-    layers: layerScores,
-    findings,
-    recommendations: [
-      'Ensure /llms.txt links are refreshed every build iteration.',
-      'Maintain parentOrganization: Nymrel -> JalenBuilds LLC entity graph in root layout.',
-      'Deploy x402 settlement middleware for sub-cent autonomous queries.'
-    ]
-  };
-
-  return {
-    content: [
-      {
-        type: 'text',
-        text: JSON.stringify(report, null, 2)
-      }
-    ]
-  };
+export async function executeUcpAudit(args: { url?: string; html?: string; strictMode?: boolean }): Promise<ToolExecutionResult> {
+  // Explicit shared whitespace/control policy; JS and Python disagree on \s.
+  const prohibitedUrlChars = /[\u0000-\u0020\u007f-\u009f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]/;
+  if (!args || typeof args !== 'object' || Array.isArray(args) ||
+      Object.keys(args).some(key => !['url', 'html', 'strictMode'].includes(key)) ||
+      (Object.hasOwn(args, 'url') && (typeof args.url !== 'string' || prohibitedUrlChars.test(args.url) || !/^[hH][tT][tT][pP][sS]?:\/\/.+$/u.test(args.url))) ||
+      (Object.hasOwn(args, 'html') && typeof args.html !== 'string') ||
+      (Object.hasOwn(args, 'strictMode') && typeof args.strictMode !== 'boolean')) {
+    return result({ status: 'error', code: 'INVALID_ARGUMENTS', retryable: false,
+      message: 'Provide only an optional HTTP(S) URL, HTML string, and boolean strictMode.', networkFetchPerformed: false, purchaseAuthorized: false });
+  }
+  // Preserve a simple root URL label without echoing credentials, query strings,
+  // fragments, deep paths, or supplied markup. It remains an unverified label.
+  const rootLabel = typeof args.url === 'string' && /^[hH][tT][tT][pP][sS]?:\/\/[A-Za-z0-9.-]+\/?$/.test(args.url) ? args.url : null;
+  return result({
+    status: 'unknown', code: 'MEASUREMENT_NOT_AVAILABLE', retryable: false,
+    target: rootLabel, inputKind: args.url !== undefined ? 'url_label' : args.html !== undefined ? 'supplied_html' : 'none',
+    templateGeneratedAt: new Date().toISOString(), auditTimestamp: null,
+    auditStatus: 'NOT_MEASURED_TEMPLATE_ONLY', overallScore: null,
+    letterGrade: 'NOT_ASSESSED', commerceReadiness: 'NOT_ASSESSED_NO_PAGE_FETCH',
+    layers: Object.fromEntries(layerNames.map(([id]) => [id, null])),
+    findings: layerNames.map(([, layer]) => ({ layer, status: 'UNVERIFIED_TEMPLATE', details: 'No site was fetched or measured.' })),
+    recommendations: [], networkFetchPerformed: false, purchaseAuthorized: false,
+    message: 'This tool has no measured audit engine. Use an independently authorized measurement tool and verify current evidence before making a decision.'
+  });
 }

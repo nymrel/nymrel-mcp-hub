@@ -7,7 +7,7 @@ import { MCPServer } from '../dist/src/server.js';
 import { pathToFileURL } from 'node:url';
 
 const evidence = {
-  nymrel_ucp_audit: ['template-only', 'Scores and findings are hard-coded examples. The URL is not fetched and supplied HTML does not drive those scores. Do not report these as measured site findings.'],
+  nymrel_ucp_audit: ['template-only', 'The URL is not fetched and supplied HTML is not measured. No audit score or purchasing readiness is available.'],
   nymrel_surety_guard: ['local-heuristic', 'Uses small pattern checks only. It does not intercept or execute commands, enforce authorization, or prove a command is safe.'],
   nymrel_swarm_claim: ['process-local', 'Lease state is an in-memory Map in this Node process. It is not durable, shared across processes, or a distributed lock.'],
   nymrel_machine_trust: ['generated-template', 'Generates caller-parameterized artifacts only. It does not verify a site, publish files, or confirm any endpoint or crawler policy exists.'],
@@ -44,7 +44,7 @@ function annotateValue(toolName, parsed, args) {
     limitations: limits
   };
 
-  if (toolName === 'nymrel_ucp_audit') {
+  if (toolName === 'nymrel_ucp_audit' && output.status !== 'error') {
     output.auditStatus = 'NOT_MEASURED_TEMPLATE_ONLY';
     output.overallScore = null;
     output.letterGrade = 'NOT_ASSESSED';
@@ -110,7 +110,7 @@ function annotateValue(toolName, parsed, args) {
         .replace('Full read access authorized for autonomous reasoning and commerce engines (OAI-SearchBot, ClaudeBot, GPTBot, PerplexityBot).', 'Crawler permissions were not measured; verify the target site\'s robots.txt.')
         .replace('## Core Capabilities & Endpoints', '## Example Capabilities & Endpoints (not verified as deployed)');
     }
-  } else if (toolName === 'nymrel_headless_quote') {
+  } else if (toolName === 'nymrel_headless_quote' && output.status !== 'error') {
     output.quoteStatus = 'ILLUSTRATIVE_ESTIMATE_NOT_A_BINDING_QUOTE';
   }
 

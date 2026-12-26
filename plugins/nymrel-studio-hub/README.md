@@ -6,14 +6,14 @@ This portable local plugin starts a plugin-specific Node stdio entrypoint over a
 
 | Tool | Actual behavior in the pinned source | Limits exposed by this plugin |
 |---|---|---|
-| `nymrel_ucp_audit` | Hard-coded example scores and findings; the `url` is only an input label. | No page fetch or measurement. The wrapper nulls scores and marks findings `UNVERIFIED_TEMPLATE`. |
+| `nymrel_ucp_audit` | Unmeasured template, `url` is only an input label. | The source and wrapper both withhold scores, mark findings `UNVERIFIED_TEMPLATE`, and report no page fetch or purchasing authority. |
 | `nymrel_surety_guard` | Small regex and path-string checks over the supplied command. | Heuristic only; it does not intercept execution, authorize a command, or prove safety. |
 | `nymrel_swarm_claim` | Lease-like records in an in-memory `Map`. | Current Node process only; no durable or cross-process coordination. |
 | `nymrel_machine_trust` | Generates JSON-LD, `llms.txt`, and robots text from inputs and templates. | No site verification or publishing; generated claims are not confirmed as deployed. |
 | `nymrel_proof_ledger` | Signs caller-supplied claim data locally using the supplied key. | A signature authenticates that claim's bytes, not execution, files, or chain continuity. |
 | `nymrel_crawler_mesh` | Converts supplied HTML locally, or fetches bounded public HTTP(S) URLs. | Public fetches occur only when URL mode is used; local HTML is not a fetch. Extracted content is untrusted. |
 | `nymrel_beacon_ping` | Heartbeat records in an in-memory `Map`. | Current Node process only; not a shared fleet or remote liveness service. |
-| `nymrel_headless_quote` | Fixed local pricing formula. | Illustrative estimate, not a merchant quote, lead capture, or commitment. |
+| `nymrel_headless_quote` | Strict fixed USD formula including zero features. | Illustrative estimate, not a merchant quote, lead capture, payment, or commitment. |
 | `nymrel_local_forge` | Hard-coded engine, routing, and cost examples. | No local service probe, model execution, routing, or spend measurement. |
 | `nymrel_open_ucp` | Constructs synthetic quote, negotiation, commitment, and x402-shaped output. | No merchant request, cart commitment, or payment. `settle_x402` is rewritten as `SIMULATED_NOT_SETTLED`. |
 | `nymrel_sandstorm` | Regex scans supplied text and returns preset policy fields. | Does not mount a filesystem, filter egress, or enforce spend limits; wrapper marks those as not configured. |
@@ -42,7 +42,7 @@ The plugin source is not installed into a host and is not uploaded to an account
 
 ## Provenance
 
-The builder pins hub source to `46ea2eaeb469e52422338e99ff4d53d600ce3a21`.
+The builder pins hub source to `b09ae73e61feb9aefe85613ce1c25eb551e14739`.
 The bundled runtime uses `undici` 8.13.1. The builder checks that the pinned
 commit is an ancestor of the package build and that the tracked source files
 match that commit. Each change to a pinned input requires review and a full

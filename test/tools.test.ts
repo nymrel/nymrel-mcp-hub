@@ -45,14 +45,27 @@ test('MCP Tool Registry: Contains exactly 15 registered tools', () => {
   assert.ok(toolNames.includes('nymrel_web_search'));
 });
 
-test('MCP Tool: nymrel_ucp_audit execution', async () => {
-  const result = await executeUcpAudit({ url: 'https://nymrel.com' });
-  assert.ok(result.content.length > 0);
-  const parsed = JSON.parse(result.content[0].text!);
-  assert.strictEqual(parsed.target, 'https://nymrel.com');
-  assert.ok(parsed.overallScore >= 0 && parsed.overallScore <= 100);
-  assert.ok(parsed.layers.discoveryCrawler > 0);
-  assert.strictEqual(parsed.commerceReadiness, 'READY_FOR_AUTONOMOUS_PURCHASING');
+test('MCP Tool: nymrel_ucp_audit cannot claim measurement or purchasing readiness', async () => {
+  const previousFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw Error('network must not be used'); };
+  try {
+    for (const args of [{ url: 'https://example.invalid/' }, { html: '' }, { html: 'application/ld+json x402 llms.txt' }, {}]) {
+      const res = await executeUcpAudit(args);
+      const parsed = JSON.parse(res.content[0].text!);
+      assert.equal(res.isError, true);
+      assert.equal(parsed.status, 'unknown');
+      assert.equal(parsed.auditStatus, 'NOT_MEASURED_TEMPLATE_ONLY');
+      assert.equal(parsed.overallScore, null);
+      assert.equal(parsed.auditTimestamp, null);
+      assert.equal(parsed.commerceReadiness, 'NOT_ASSESSED_NO_PAGE_FETCH');
+      assert.equal(parsed.networkFetchPerformed, false);
+      assert.equal(parsed.purchaseAuthorized, false);
+      assert.equal(Object.values(parsed.layers).every(x => x === null), true);
+      assert.equal(parsed.findings.every((x: {status:string}) => x.status === 'UNVERIFIED_TEMPLATE'), true);
+    }
+    assert.equal(calls, 0);
+  } finally { globalThis.fetch = previousFetch; }
 });
 
 test('MCP Tool: nymrel_surety_guard blocks dangerous commands and allows safe ones', async () => {

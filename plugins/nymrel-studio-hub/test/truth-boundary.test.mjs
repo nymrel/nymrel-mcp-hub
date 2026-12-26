@@ -131,6 +131,23 @@ test('UCP audit is labelled as template-only, has no scores, and makes no networ
   } finally { globalThis.fetch = previousFetch; }
 });
 
+test('direct truth errors survive Studio wrapper without false estimate or audit', async () => {
+  const badQuote = await request('tools/call', { name: 'nymrel_headless_quote', arguments: { currency: 'EUR' } });
+  const quote = JSON.parse(badQuote.result.content[0].text);
+  assert.equal(badQuote.result.isError, true);
+  assert.equal(quote.code, 'UNSUPPORTED_CURRENCY');
+  assert.equal(quote.quoteStatus, undefined);
+  assert.equal(quote.pricing, undefined);
+  const invalidAudit = await request('tools/call', { name: 'nymrel_ucp_audit', arguments: { unknown: true } });
+  const audit = JSON.parse(invalidAudit.result.content[0].text);
+  assert.equal(invalidAudit.result.isError, true);
+  assert.equal(audit.code, 'INVALID_ARGUMENTS');
+  assert.equal(audit.overallScore, undefined);
+  const valid = await call('nymrel_headless_quote', { featuresCount: 0 });
+  assert.equal(valid.pricing.estimatedCost, 2500);
+  assert.equal(valid.quoteStatus, 'ILLUSTRATIVE_ESTIMATE_NOT_A_BINDING_QUOTE');
+});
+
 test('swarm lease, heartbeat, and bus results cannot be mistaken for shared coordination', async () => {
   const lease = await call('nymrel_swarm_claim', { repoPath: 'C:\\hub-test-only', agentId: 'plugin-boundary-test', action: 'status' });
   assert.equal(lease.stateScope, 'CURRENT_NODE_PROCESS_MEMORY_ONLY');

@@ -12,19 +12,17 @@ from typing import Dict, Any, List
 from .proof_tools import proof_ledger, proof_verify
 from .crawler_tool import execute_crawler
 from .web_search import execute_web_search
+from .illustrative_tools import audit as illustrative_audit, quote as illustrative_quote
 
 ALL_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "nymrel_ucp_audit",
-        "description": "Audits any URL or HTML snippet for AI Agent Commerce Readiness across 7 structural layers.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "url": {"type": "string", "description": "Target website URL to audit"},
-                "html": {"type": "string", "description": "Optional raw HTML string"},
-                "strictMode": {"type": "boolean", "default": False}
-            }
-        }
+        "description": "Returns an unmeasured commerce-readiness template for a supplied URL or HTML. No site is fetched or measured; no purchasing authority is granted.",
+        "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
+            "url": {"type": "string", "description": "Optional website URL label; not fetched"},
+            "html": {"type": "string", "description": "Optional input HTML; not analyzed by this template"},
+            "strictMode": {"type": "boolean", "description": "Optional strict threshold request; no measured threshold is available", "default": False},
+        }},
     },
     {
         "name": "nymrel_surety_guard",
@@ -171,17 +169,14 @@ ALL_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "nymrel_headless_quote",
-        "description": "Calculates instant dynamic service quotes and price estimators with Warm Paper tokens.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "preset": {"type": "string", "default": "software"},
-                "scope": {"type": "string", "default": "medium"},
-                "featuresCount": {"type": "number", "default": 3},
-                "rushDelivery": {"type": "boolean", "default": False},
-                "currency": {"type": "string", "default": "USD"}
-            }
-        }
+        "description": "Calculates an illustrative local USD estimate from a fixed formula. Not a binding merchant quote, lead submission, booking, or payment.",
+        "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
+            "preset": {"type": "string", "enum": ["software", "saas", "contractor"], "description": "Supported local calculation preset", "default": "software"},
+            "scope": {"type": "string", "enum": ["small", "medium", "enterprise"], "default": "medium"},
+            "featuresCount": {"type": "integer", "description": "Nonnegative whole feature count; result must fit safe integer range", "default": 3},
+            "rushDelivery": {"type": "boolean", "description": "Whether accelerated illustrative timing is requested", "default": False},
+            "currency": {"type": "string", "enum": ["USD"], "description": "USD local calculation; no FX or other currency pricing available", "default": "USD"},
+        }},
     },
     {
         "name": "nymrel_local_forge",
@@ -286,23 +281,10 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return {"content": [{"type": "text", "text": "Unknown tool"}], "isError": True}
     
     if tool_key in ("ucp_audit", "agentic_ucp_scanner"):
-        target = args.get("url", "https://nymrel.com")
-        res = {
-            "target": target,
-            "overallScore": 93,
-            "letterGrade": "A+",
-            "commerceReadiness": "READY_FOR_AUTONOMOUS_PURCHASING",
-            "layers": {
-                "discoveryCrawler": 95,
-                "entityGraph": 92,
-                "productSemantics": 88,
-                "machineNegotiation": 85,
-                "machinePayments": 90,
-                "contextOptimization": 94,
-                "deterministicTrust": 96
-            }
-        }
-        return {"content": [{"type": "text", "text": json.dumps(res, indent=2)}]}
+        return illustrative_audit(args)
+
+    if tool_key == "headless_quote":
+        return illustrative_quote(args)
 
     if tool_key in ("surety_guard", "agent_surety"):
         cmd = args.get("command", "")

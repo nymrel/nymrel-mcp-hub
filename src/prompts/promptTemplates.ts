@@ -7,7 +7,7 @@ import { MCPPromptDefinition, MCPPromptMessage } from '../types/index.js';
 
 export const auditWebsiteUcpPrompt: MCPPromptDefinition = {
   name: 'audit-website-ucp',
-  description: 'Audits a target website URL for AI Agent Commerce Readiness across 7 structural layers and generates an actionable remediation plan.',
+  description: 'Lists commerce-readiness evidence categories and requests independently verified measurements; the local UCP tool does not audit sites.',
   arguments: [
     {
       name: 'targetUrl',
@@ -73,14 +73,13 @@ export function renderPrompt(name: string, args: Record<string, string>): { desc
             role: 'user',
             content: {
               type: 'text',
-              text: `Please perform a comprehensive 7-layer AI Agent Commerce Readiness audit for ${url} (Focus: ${focus}).
+              text: `Prepare an evidence checklist for commerce readiness of ${url} (Focus: ${focus}).
 
 Instructions:
-1. Invoke tool "nymrel_ucp_audit" with url: "${url}".
-2. Check for Schema.org JSON-LD parentOrganization entity graph (Nymrel -> JalenBuilds LLC).
-3. Verify crawler permissions for OAI-SearchBot, ClaudeBot, and GPTBot.
-4. Assess x402 payment header support and /llms.txt clarity.
-5. Provide a prioritized markdown checklist of recommendations.`
+1. The local "nymrel_ucp_audit" is template-only. It does not fetch or measure a website; unavailable evidence must remain unknown.
+2. If separately authorized and capable, obtain actual current site observations for structured data, crawler policy, payment/challenge behavior and machine discovery.
+3. Distinguish measured from unknown, request and final source identity and timestamp; never infer purchasing authority from a technical signal.
+4. If measurement is not available, state that directly and provide only a checklist of evidence needed, not a score or site-specific findings.`
             }
           }
         ]

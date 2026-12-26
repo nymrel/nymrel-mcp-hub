@@ -60,6 +60,9 @@ def read_resource(uri: str) -> Dict[str, str]:
             "mimeType": "text/markdown",
             "text": (
                 "# Nymrel LLMs Manifest\nUnified tools for autonomous AI agents.\n\n"
+                "## Evidence boundaries\n"
+                "nymrel_ucp_audit is template-only: no site fetched, measured score, or purchasing authority.\n"
+                "nymrel_headless_quote is an illustrative local USD calculation, not a binding quote or payment.\n\n"
                 "## Proof Trust\n"
                 "Receipt creation requires signingKey and explicit HMAC-SHA256 or Ed25519 algorithm.\n"
                 "Verification without a key checks envelope/Merkle consistency only: valid:true, trusted:false, verified:false. Metadata and identity are not authenticated.\n"
