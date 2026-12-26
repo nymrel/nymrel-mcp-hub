@@ -18,7 +18,7 @@ const evidence = {
   nymrel_local_forge: ['simulation', 'Engine availability, models, routing, and savings are hard-coded examples. It probes no local services, runs no model, and measures no spend.'],
   nymrel_open_ucp: ['simulation', 'All actions are locally synthesized. No merchant endpoint is contacted and no cart is committed or payment made. settle_x402 never settles; any SETTLED source label is replaced with SIMULATED_NOT_SETTLED.'],
   nymrel_sandstorm: ['local-heuristic', 'Scans supplied text with a few regular expressions. It does not mount isolation, filter network traffic, or enforce a spend limit.'],
-  nymrel_a2ui_render: ['generated-template', 'Generates declarative card JSON only. It does not render a UI, grant approval, or execute card actions; default sample risk/confidence values are replaced with explicit placeholders.'],
+  nymrel_a2ui_render: ['generated-template', 'Generates declarative card JSON only. It does not render a UI, grant approval, or execute card actions; omitted fields contain no invented evidence; supplied labels are unverified presentation.'],
   nymrel_swarm_bus: ['process-local', 'Envelopes are appended to an in-memory array in this Node process. No agent or broadcast receives them.'],
   nymrel_proof_verify: ['local-cryptographic-check', 'Checks receipt structure and cryptographic integrity/signature against optional caller-supplied trusted key material. It does not prove execution or inspect files.'],
   nymrel_web_search: ['conditional-external-provider', 'When a configured provider credential exists, sends the query to Exa, Tavily, Brave, or SerpAPI and returns provider results. Without configured credentials it fails closed; it does not crawl result URLs.']
@@ -92,7 +92,7 @@ function annotateValue(toolName, parsed, args) {
       networkProxy: 'NOT_CONFIGURED'
     };
     if (output.spendGuard) output.spendGuard = { ...output.spendGuard, enforced: false };
-  } else if (toolName === 'nymrel_a2ui_render' && output.body && Array.isArray(output.body.attributes)) {
+  } else if (toolName === 'nymrel_a2ui_render' && output.evidenceStatus !== 'CALLER_SUPPLIED_PRESENTATION_ONLY' && output.body && Array.isArray(output.body.attributes)) {
     output.body = {
       ...output.body,
       attributes: output.body.attributes.map((field) => field.label === 'Risk Level'

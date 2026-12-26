@@ -37,7 +37,7 @@
 9. `nymrel_local_forge` - Local model and Ollama capability inspection and routing support.
 10. `nymrel_open_ucp` - Commerce-protocol and payment-challenge utilities.
 11. `nymrel_sandstorm` - Workspace rollback, audit, and outbound-request guardrail utilities.
-12. `nymrel_a2ui_render` - Declarative decision-card rendering with Nymrel Warm Paper tokens.
+12. `nymrel_a2ui_render` - Local declarative card JSON with Warm Paper tokens; no UI, verified evidence, authorization or executed action.
 13. `nymrel_swarm_bus` - Studio task-bus message envelopes and dispatch support.
 14. `nymrel_proof_verify` - Merkle receipt and signature verification.
 15. `nymrel_web_search` - Provider-neutral public-web discovery with server-side Exa, Tavily, Brave Search, and SerpAPI credentials plus fail-closed fallback.

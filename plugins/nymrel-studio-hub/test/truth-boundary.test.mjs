@@ -168,7 +168,14 @@ test('dangerous boundary claims are replaced with measured or non-enforcement va
   assert.equal(sandstorm.enforcementPerformed, false);
   assert.equal(sandstorm.isolationState.cowFilesystem, 'NOT_MOUNTED');
   const card = await call('nymrel_a2ui_render', { title: 'Approval', summary: 'Please review' });
-  assert.equal(card.body.attributes.find((field) => field.label === 'Confidence').value, 'No confidence measurement');
+  assert.deepEqual(card.body.attributes, []);
+  assert.equal(card.evidenceStatus, 'CALLER_SUPPLIED_PRESENTATION_ONLY');
+  assert.equal(card.executionAuthorized, false);
+  assert.equal(card.actionExecuted, false);
+  const explicit = await call('nymrel_a2ui_render', { title: 'Review', summary: 'Supplied label only', fields: [{ label: 'Confidence', value: '96%' }] });
+  assert.deepEqual(explicit.body.attributes, [{ label: 'Confidence', value: '96%' }]);
+  assert.equal(explicit.evidenceStatus, 'CALLER_SUPPLIED_PRESENTATION_ONLY');
+  assert.equal(explicit.executionAuthorized, false);
   const guard = await call('nymrel_surety_guard', { command: 'rm file.txt' });
   assert.equal(guard._studioPluginEvidence.classification, 'local-heuristic');
 });

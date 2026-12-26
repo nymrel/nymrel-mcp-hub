@@ -36,7 +36,7 @@ export function getLlmsManifestResourceContent(): string {
 9. \`nymrel_local_forge\` - Local GPU / Ollama orchestrator & 3-tier model router.
 10. \`nymrel_open_ucp\` - Universal Commerce Protocol x402 micropayments & AP2 cart negotiation.
 11. \`nymrel_sandstorm\` - Zero-trust Copy-on-Write workspace isolation & secret token firewall.
-12. \`nymrel_a2ui_render\` - Google A2UI v0.8 declarative JSON decision cards in Warm Paper tokens.
+12. \`nymrel_a2ui_render\` - Local A2UI-style card JSON in Warm Paper tokens; no verified evidence, authorization or action execution.
 13. \`nymrel_swarm_bus\` - Multi-agent task bus message queuing & envelope dispatcher.
 14. \`nymrel_proof_verify\` - Cryptographic Merkle receipt & digital signature validator.
 

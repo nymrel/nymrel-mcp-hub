@@ -17,7 +17,7 @@ This portable local plugin starts a plugin-specific Node stdio entrypoint over a
 | `nymrel_local_forge` | Hard-coded engine, routing, and cost examples. | No local service probe, model execution, routing, or spend measurement. |
 | `nymrel_open_ucp` | Constructs synthetic quote, negotiation, commitment, and x402-shaped output. | No merchant request, cart commitment, or payment. `settle_x402` is rewritten as `SIMULATED_NOT_SETTLED`. |
 | `nymrel_sandstorm` | Regex scans supplied text and returns preset policy fields. | Does not mount a filesystem, filter egress, or enforce spend limits; wrapper marks those as not configured. |
-| `nymrel_a2ui_render` | Generates declarative card JSON. | Does not render a UI, grant approval, or execute actions; default risk/confidence values become explicit placeholders. |
+| `nymrel_a2ui_render` | Generates declarative card JSON. | Does not render a UI, grant approval, or execute actions; omitted fields contain no invented evidence and supplied labels are unverified presentation. |
 | `nymrel_swarm_bus` | Appends envelopes to an in-memory array. | No message is delivered; wrapper reports `NOT_DELIVERED_PROCESS_LOCAL_ONLY`. |
 | `nymrel_proof_verify` | Locally checks receipt structure/Merkle data and, with caller key material, signature. | Does not prove execution or inspect files. Without a trusted key it cannot authenticate the claim. |
 | `nymrel_web_search` | Calls a configured Exa, Tavily, Brave, or SerpAPI provider. | External query only when a provider credential is configured; otherwise fails closed. It does not fetch result URLs. |

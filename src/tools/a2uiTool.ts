@@ -8,9 +8,9 @@ import { MCPToolDefinition, ToolExecutionResult } from '../types/index.js';
 
 export const a2uiToolDefinition: MCPToolDefinition = {
   name: 'nymrel_a2ui_render',
-  description: 'Generates Google A2UI v0.8 declarative JSON decision cards, diff inspectors, and parameter tables in signature Nymrel Warm Paper aesthetics (#FAF8F2, #2A332E, #A8541F).',
+  description: 'Generates a local A2UI-style decision card from caller-supplied text. Labels are presentation only, not verified evidence or authorization; no action is executed.',
   inputSchema: {
-    type: 'object',
+    type: 'object', additionalProperties: false,
     properties: {
       title: {
         type: 'string',
@@ -30,7 +30,8 @@ export const a2uiToolDefinition: MCPToolDefinition = {
         type: 'array',
         description: 'List of key-value attributes to display',
         items: {
-          type: 'object',
+          type: 'object', additionalProperties: false,
+          required: ['label', 'value'],
           properties: {
             label: { type: 'string' },
             value: { type: 'string' }
@@ -49,19 +50,35 @@ export const a2uiToolDefinition: MCPToolDefinition = {
   }
 };
 
-export async function executeA2ui(args: {
-  title: string;
-  summary: string;
-  category?: 'approval' | 'diff_review' | 'parameter_tuning' | 'confirmation';
-  fields?: Array<{ label: string; value: string }>;
-  actions?: string[];
-}): Promise<ToolExecutionResult> {
-  const category = args.category || 'approval';
-  const actions = args.actions || ['Approve', 'Deny', 'Amend'];
+const categories = ['approval', 'diff_review', 'parameter_tuning', 'confirmation'];
+const fields = ['title', 'summary', 'category', 'fields', 'actions'];
+function record(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+export async function executeA2ui(args: unknown): Promise<ToolExecutionResult> {
+  if (!record(args) || Object.keys(args).some(k => !fields.includes(k)) ||
+      typeof args.title !== 'string' || typeof args.summary !== 'string' ||
+      (Object.hasOwn(args, 'category') && (typeof args.category !== 'string' || !categories.includes(args.category))) ||
+      (Object.hasOwn(args, 'fields') && (!Array.isArray(args.fields) || !args.fields.every(f =>
+        record(f) && Object.keys(f).every(k => k === 'label' || k === 'value') &&
+        typeof f.label === 'string' && typeof f.value === 'string'))) ||
+      (Object.hasOwn(args, 'actions') && (!Array.isArray(args.actions) || !args.actions.every(a => typeof a === 'string')))) {
+    return { content: [{ type: 'text', text: JSON.stringify({
+      status: 'error', code: 'INVALID_CARD_ARGUMENTS', retryable: false,
+      message: 'Supply title and summary strings and optional supported category, label/value fields, and action labels.',
+      executionAuthorized: false, actionExecuted: false
+    }, null, 2) }], isError: true };
+  }
+  const category = (args.category ?? 'approval') as string;
+  const actions = (args.actions ?? ['Approve', 'Deny', 'Amend']) as string[];
 
   const a2uiSpec = {
     schemaVersion: '0.8.0',
     type: 'a2ui.card.decision',
+    evidenceStatus: 'CALLER_SUPPLIED_PRESENTATION_ONLY',
+    executionAuthorized: false,
+    actionExecuted: false,
     theme: {
       name: 'Nymrel Warm Paper',
       surfaceBg: '#FAF8F2',
@@ -78,11 +95,7 @@ export async function executeA2ui(args: {
     },
     body: {
       summary: args.summary,
-      attributes: args.fields || [
-        { label: 'Risk Level', value: 'Low / Reversible' },
-        { label: 'Confidence', value: '96%' },
-        { label: 'Authority Boundary', value: 'Command Studio Mission Packet' }
-      ]
+      attributes: args.fields ?? []
     },
     actions: actions.map((actName, idx) => ({
       id: `act-${idx + 1}`,
