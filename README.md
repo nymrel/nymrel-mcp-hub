@@ -1,5 +1,7 @@
 # Nymrel MCP Hub
 
+Built by [Nymrel](https://nymrel.com/?utm_source=github&sourceLabel=nymrel-mcp-hub) — **Autonomous Business Operations** (*Autonomous. Governed. Proven.*).
+
 ## Choose your starting point
 
 - **People using Nymrel through a connected assistant:** ask for a specific outcome in your existing conversation. An installed package alone does not establish a working connection; your host must support and enable this server. The example simulators are development previews rather than a hosted customer app.
